@@ -1,36 +1,23 @@
-function Stats({ movies }) {
-  const total = movies.length;
+// src/components/Stats.jsx
 
-  const average =
-    movies.length > 0
-      ? (
-          movies.reduce((sum, movie) => sum + Number(movie.rating), 0) /
-          movies.length
-        ).toFixed(1)
-      : 0;
+export default function Stats({ recipes }) {
 
-  const topMovie =
-    movies.length > 0
-      ? movies.reduce((prev, current) =>
-          prev.rating > current.rating ? prev : current
-        )
-      : null;
+  const totalRecipes = recipes.length;
+
+  const totalIngredients = recipes.reduce((sum, r) => sum + r.ingredients.reduce((s, i) => s + i.quantity, 0), 0);
+
+
 
   return (
-    <div style={{ marginBottom: "20px" }}>
-      <h3>📊 Movie Statistics</h3>
 
-      <p>Total Movies: {total}</p>
+    <div className="mb-4 p-3 border rounded bg-gray-200 dark:bg-gray-700">
 
-      <p>Average Rating: {average}</p>
+      <p>Total rețete: {totalRecipes}</p>
 
-      {topMovie && (
-        <p>
-          Top Movie: <strong>{topMovie.title}</strong> ⭐{topMovie.rating}
-        </p>
-      )}
+      <p>Total ingrediente (g): {totalIngredients}</p>
+
     </div>
-  );
-}
 
-export default Stats;
+  );
+
+}

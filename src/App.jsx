@@ -6,15 +6,15 @@ import Navbar from "./components/Navbar";
 
 import Footer from "./components/Footer";
 
-import MovieForm from "./components/MovieForm";
+import RecipeForm from "./components/RecipeForm";
 
-import MovieList from "./components/MovieList";
+import RecipeList from "./components/RecipeList";
 
-import FilterButtons from "./components/FilterButtons";
-
-import TopFiveMovies from "./components/TopFiveMovies";
+import TopFiveRecipes from "./components/TopFiveRecipes";
 
 import Stats from "./components/Stats";
+
+import FilterButtons from "./components/FilterButtons";
 
 import { ToastContainer, toast } from "react-toastify";
 
@@ -22,89 +22,87 @@ import "react-toastify/dist/ReactToastify.css";
 
 
 
+// Dacă ai o imagine locală, de exemplu: import chefBg from './assets/chef.jpg';
+
+
+
 export default function App() {
 
-  const [movies, setMovies] = useState([]);
+  const [recipes, setRecipes] = useState([]);
 
   const [filter, setFilter] = useState("All");
 
+  const [cookingRecipe, setCookingRecipe] = useState(null); // pentru "Învață-mă să gătesc"
+
+  const [currentStep, setCurrentStep] = useState(0);
 
 
-  // Load movies from localStorage
+
+  // Load din localStorage
 
   useEffect(() => {
 
-    const stored = localStorage.getItem("movies");
+    const data = localStorage.getItem("recipes");
 
-    if (stored) setMovies(JSON.parse(stored));
+    if (data) setRecipes(JSON.parse(data));
 
   }, []);
 
 
 
-  // Save movies to localStorage
-
   useEffect(() => {
 
-    localStorage.setItem("movies", JSON.stringify(movies));
+    localStorage.setItem("recipes", JSON.stringify(recipes));
 
-  }, [movies]);
-
-
-
-  const addMovie = (movie) => {
-
-    setMovies([...movies, movie]);
-
-    toast.success("Film adăugat!");
-
-  };
+  }, [recipes]);
 
 
 
-  const deleteMovie = (id) => {
+  // Adaugă rețetă
 
-    setMovies(movies.filter((m) => m.id !== id));
+  const addRecipe = (recipe) => {
 
-    toast.info("Film șters!");
+    setRecipes([...recipes, recipe]);
+
+    toast.success("Rețetă adăugată!");
 
   };
 
 
 
-  const toggleWatched = (id) => {
+  // Șterge rețetă
 
-    setMovies(
+  const deleteRecipe = (id) => {
 
-      movies.map((m) =>
+    setRecipes(recipes.filter((r) => r.id !== id));
 
-        m.id === id ? { ...m, watched: !m.watched } : m
+    toast.info("Rețetă ștearsă!");
 
-      )
+  };
+
+
+
+  // Toggle tried
+
+  const toggleTried = (id) => {
+
+    setRecipes(
+
+      recipes.map((r) => (r.id === id ? { ...r, tried: !r.tried } : r))
 
     );
 
   };
 
 
+
+  // Update rating
 
   const updateRating = (id, rating) => {
 
-    setMovies(
+    setRecipes(
 
-      movies.map((m) => (m.id === id ? { ...m, rating } : m))
-
-    );
-
-  };
-
-
-
-  const updateGenre = (id, genre) => {
-
-    setMovies(
-
-      movies.map((m) => (m.id === id ? { ...m, genre } : m))
+      recipes.map((r) => (r.id === id ? { ...r, rating } : r))
 
     );
 
@@ -112,13 +110,13 @@ export default function App() {
 
 
 
-  // Filter movies
+  // Filtrare rețete
 
-  const filteredMovies = movies.filter((m) => {
+  const filteredRecipes = recipes.filter((r) => {
 
-    if (filter === "Watched") return m.watched;
+    if (filter === "Tried") return r.tried;
 
-    if (filter === "Unwatched") return !m.watched;
+    if (filter === "Untried") return !r.tried;
 
     return true;
 
@@ -126,71 +124,147 @@ export default function App() {
 
 
 
+  // Start cooking
+
+  const startCooking = (recipe) => {
+
+    setCookingRecipe(recipe);
+
+    setCurrentStep(0);
+
+  };
+
+
+
+  const nextStep = () => {
+
+    if (currentStep + 1 < cookingRecipe.steps.length) {
+
+      setCurrentStep(currentStep + 1);
+
+    } else {
+
+      toast.success("Felicitări! Ai terminat rețeta!");
+
+      setCookingRecipe(null);
+
+      setCurrentStep(0);
+
+    }
+
+  };
+
+
+
   return (
 
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col">
+    // Fundal culinar + overlay semi-transparent
 
-      <Navbar title="Movie Watchlist PRO" />
+    <div
 
+      className="min-h-screen text-gray-900 dark:text-gray-100 flex flex-col"
 
+      style={{
 
-      <main className="p-6 flex-1 max-w-2xl mx-auto w-full">
+        backgroundImage: `url('https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=1470&q=80')`,
 
+        backgroundSize: "cover",
 
+        backgroundPosition: "center",
 
-        {/* Add movie form */}
+        backgroundRepeat: "no-repeat",
 
-        <MovieForm addMovie={addMovie} />
+      }}
 
+    >
 
+      <div className="bg-black bg-opacity-40 dark:bg-black dark:bg-opacity-60 flex-1 flex flex-col">
 
-        {/* Filter buttons */}
-
-        <FilterButtons filter={filter} setFilter={setFilter} />
-
-
-
-        {/* Movie statistics */}
-
-        <Stats movies={movies} />
+        <Navbar title="Recipe Manager PRO" />
 
 
 
-        {/* Top 5 movies */}
+        <main className="p-6 flex-1 max-w-xl mx-auto w-full">
 
-        <TopFiveMovies movies={movies} />
-
-
-
-        {/* Movie list */}
-
-        <MovieList
-
-          movies={filteredMovies}
-
-          toggleWatched={toggleWatched}
-
-          deleteMovie={deleteMovie}
-
-          updateRating={updateRating}
-
-          updateGenre={updateGenre}
-
-        />
+          <h1 className="text-3xl font-bold mb-4 text-white">Recipe Manager PRO 🍳</h1>
 
 
 
-      </main>
+          <RecipeForm addRecipe={addRecipe} />
 
 
 
-      <Footer year={2026} />
+          <FilterButtons filter={filter} setFilter={setFilter} />
 
 
 
-      {/* Toast notifications */}
+          <Stats recipes={recipes} />
 
-      <ToastContainer position="top-right" autoClose={2000} />
+
+
+          <TopFiveRecipes recipes={recipes} />
+
+
+
+          <RecipeList
+
+            recipes={filteredRecipes}
+
+            toggleTried={toggleTried}
+
+            deleteRecipe={deleteRecipe}
+
+            updateRating={updateRating}
+
+            startCooking={startCooking}
+
+          />
+
+
+
+          {cookingRecipe && (
+
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+
+              <div className="bg-white dark:bg-gray-800 p-6 rounded max-w-md w-full">
+
+                <h2 className="text-xl font-bold mb-2">{cookingRecipe.title}</h2>
+
+                <p className="mb-4">
+
+                  Pas {currentStep + 1}/{cookingRecipe.steps.length}:{" "}
+
+                  {cookingRecipe.steps[currentStep]}
+
+                </p>
+
+                <button
+
+                  onClick={nextStep}
+
+                  className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
+
+                >
+
+                  Pasul următor
+
+                </button>
+
+              </div>
+
+            </div>
+
+          )}
+
+        </main>
+
+
+
+        <Footer year={2026} />
+
+        <ToastContainer />
+
+      </div>
 
     </div>
 
